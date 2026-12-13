@@ -5,7 +5,7 @@ import google.generativeai as genai
 load_dotenv()
 
 genai.configure(
-    api_key=os.getenv("GEMINI_API_KEY")
+    api_key=os.getenv("GEMINI_API_KEY"), transport="rest"
 )
 
 model = genai.GenerativeModel(
@@ -32,6 +32,6 @@ def generate_analysis(ticket, department, confidence):
     Keep the response concise.
     """
 
-    response = model.generate_content(prompt)
+    response = model.generate_content(prompt, request_options={"timeout": 60})
 
     return response.text
