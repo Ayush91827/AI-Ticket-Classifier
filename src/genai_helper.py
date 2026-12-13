@@ -3,9 +3,13 @@ from dotenv import load_dotenv
 import google.generativeai as genai
 
 load_dotenv()
-
+api_key = os.getenv("GEMINI_API_KEY")
+if not api_key:
+    raise RuntimeError(
+        "GEMINI_API_KEY is not set. Add it to Streamlit Secrets or your local .env file."
+    )
 genai.configure(
-    api_key=os.getenv("GEMINI_API_KEY"), transport="rest"
+    api_key=api_key, transport="rest"
 )
 
 model = genai.GenerativeModel(
