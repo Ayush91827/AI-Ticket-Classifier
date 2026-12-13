@@ -1,10 +1,12 @@
 import streamlit as st
 import joblib
 import numpy as np
+from pathlib import Path
 from genai_helper import generate_analysis
 
-model = joblib.load('../model/model.pkl')
-tfidf= joblib.load('../model/tfidf.pkl')
+BASE_DIR = Path(__file__).resolve().parent.parent
+model = joblib.load(BASE_DIR / "model" / "model.pkl")
+tfidf = joblib.load(BASE_DIR / "model" / "tfidf.pkl")
 
 st.set_page_config(
     page_title="IT Ticket Classifier", 
