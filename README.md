@@ -104,6 +104,7 @@ df = df.dropna(subset=["Body"])
 ```
 
 ### Duplicate Analysis
+
 Duplicates were Checked using:
 
 ```python
@@ -122,6 +123,7 @@ df["Department"].value_counts()
 A countplot was used to visualize the distribution of tickets across departments.
 
 #### Key Findings
+
 Technical Support contains the highest number of tickets.
 General Inquiry contains the fewest tickets.
 The dataset is highly imbalanced, with some departments having significantly more examples than others.
@@ -162,11 +164,11 @@ df["char_length"] = df["Body"].str.len()
 df["char_length()"].describe()
 ```
 #### Key Findings
--Minimum length: 4 characters
--Average length: approximately 385 characters
--Median length: 372 characters
--75th percentile: 538 characters
--Maximum length: 2422 characters
+- Minimum length: 4 characters
+- Average length: approximately 385 characters
+- Median length: 372 characters
+- 75th percentile: 538 characters
+- Maximum length: 2422 characters
 
 #### Observations
 
@@ -195,10 +197,11 @@ Very short tickets consisting of one or two words were retained because they ref
 A boxplot was created to compare ticket lengths across departments.
 
 #### Key Findings
-Ticket-length distributions are broadly similar across departments.
-Median ticket lengths do not vary significantly between departments.
-Every department contains a number of unusually long tickets.
-Most tickets fall within a comparable range regardless of department.
+
+- Ticket-length distributions are broadly similar across departments.
+- Median ticket lengths do not vary significantly between departments.
+- Every department contains a number of unusually long tickets.
+- Most tickets fall within a comparable range regardless of department.
 
 #### Observations
 
@@ -255,14 +258,17 @@ pd.crosstab(
 This analysis helps identify whether certain departments tend to receive a greater proportion of high-priority tickets compared to others.
 
 #### Observations
-Priority levels are distributed across all departments.
-Larger departments naturally contain a greater number of tickets in each priority category.
-The relationship between department and priority provides useful business insight into workload distribution and ticket urgency patterns.
-Understanding this relationship may be useful for future enhancements such as priority prediction and resource allocation.
+
+- Priority levels are distributed across all departments.
+- Larger departments naturally contain a greater number of tickets in each priority category.
+- The relationship between department and priority provides useful business insight into workload distribution and ticket urgency patterns.
+- Understanding this relationship may be useful for future enhancements such as priority prediction and resource allocation.
 
 #### Conclusion
 
 The Department vs Priority analysis provides additional business context for the support-ticket dataset and helps identify how ticket urgency is distributed among support teams.
+
+---
 
 ## Feature Selection
 
@@ -276,6 +282,8 @@ Excluded Features:
 - Unnamed: 0 (identifier)
 - Priority (reserved for future prediction task)
 - Tags (excluded to avoid potential target leakage)
+
+---
 
 ## Train-Test Split
 
@@ -294,10 +302,10 @@ X_train, X_test, y_train, y_test = train_test_split(
 ```
 
 ### Configuration
--Training Data: 80%
--Testing Data: 20%
--Random State: 42
--Stratification: Department labels
+- Training Data: 80%
+- Testing Data: 20%
+- Random State: 42
+- Stratification: Department labels
 
 ### Why Stratification?
 
@@ -307,6 +315,8 @@ The dataset contains an imbalanced department distribution. Stratified sampling 
 
 The train-test split allows model evaluation on previously unseen tickets, providing a realistic estimate of real-world performance.
 
+---
+
 ## TF-IDF Vectorization
 
 Machine learning algorithms cannot directly process text.
@@ -314,6 +324,7 @@ Machine learning algorithms cannot directly process text.
 TF-IDF (Term Frequency - Inverse Document Frequency) converts ticket descriptions into numerical feature vectors while emphasizing words that are important within a ticket but less common across all tickets.
 
 This representation allows text documents to be used as input for machine learning models.
+
 ### TF-IDF Vectorization
 
 Machine learning models require numerical inputs and cannot process raw text directly.
@@ -329,6 +340,7 @@ tfidf = TfidfVectorizer(
 X_train_tfidf = tfidf.fit_transform(X_train)
 X_test_tfidf = tfidf.transform(X_test)
 ```
+
 ### Why TF-IDF?
 
 TF-IDF assigns higher importance to words that occur frequently within a specific document but are less common across the entire dataset.
@@ -349,6 +361,8 @@ transform()
 ```
 This ensures that no information from the test set influences the training process.
 
+---
+
 ## Logistic Regression Baseline Model
 
 A Logistic Regression classifier is used as the baseline model for department prediction.
@@ -362,22 +376,25 @@ lr_model = LogisticRegression(
 )
 ```
 ### Why Logistic Regression?
-Performs well on sparse text features
-Fast training and inference
-Common baseline model for NLP classification
-Easy to interpret and compare with future models
+
+- Performs well on sparse text features
+- Fast training and inference
+- Common baseline model for NLP classification
+- Easy to interpret and compare with future models
 
 ### Evaluation Metrics
 
 The model was evaluated using:
 
--Accuracy
--Precision
--Recall
--F1-Score
--Confusion Matrix
+- Accuracy
+- Precision
+- Recall
+- F1-Score
+- Confusion Matrix
 
 These metrics provide insight into both overall performance and class-specific behavior.
+
+---
 
 ## Baseline Model Results
 
@@ -402,6 +419,8 @@ Potential improvements include:
 - Hyperparameter tuning
 - N-gram TF-IDF features
 - Alternative classification algorithms such as Linear SVM
+
+---
 
 ## Class Weight Experiment
 
@@ -429,6 +448,8 @@ Class balancing improved minority-class detection but reduced overall predictive
 
 The experiment demonstrated the trade-off between overall accuracy and minority-class recall in imbalanced classification problems.
 
+---
+
 ## N-Gram Feature Engineering
 
 After evaluating the baseline TF-IDF model, a second experiment was conducted using both unigrams and bigrams.
@@ -455,10 +476,12 @@ billing payments
 Using bigrams allows the model to capture these multi-word expressions.
 
 ### Results
-Model	Accuracy
-TF-IDF (Unigrams) + Logistic Regression	48.6%
-TF-IDF (Unigrams + Bigrams) + Logistic Regression	60.3%
-Observation
+
+Model & Accuracy
+- TF-IDF (Unigrams) + Logistic Regression =	48.6%
+- TF-IDF (Unigrams + Bigrams) + Logistic = Regression	60.3%
+
+### Observation
 
 Including bigram features significantly improved classification performance.
 
@@ -467,3 +490,260 @@ The model was better able to distinguish departments using department-specific p
 ### Conclusion
 
 The TF-IDF bigram model was selected as the final Logistic Regression configuration because it achieved the best overall performance.
+
+---
+
+## Model Persistence
+
+### Saving the Trained Model
+
+After selecting the best-performing model configuration (TF-IDF with unigrams and bigrams + Logistic Regression), the trained model and vectorizer were serialized using Joblib.
+
+```python
+import joblib
+
+joblib.dump(
+    lr_model,
+    "model/logistic_regression.pkl"
+)
+
+joblib.dump(
+    tfidf,
+    "model/tfidf_vectorizer.pkl"
+)
+```
+### Purpose
+
+Model persistence allows the trained artifacts to be reused without retraining every time the application starts.
+
+### Saved Artifacts
+
+- Model.pkl -- Trained Classifier
+- tfidf.pkl -- TF-IDF feature transformer
+
+---
+
+## Streamlit Application
+
+### Objective
+
+A Streamlit application was developed to provide an interactive interface for support-ticket classification.
+
+The application allows users to:
+
+- Enter a support ticket description
+- Predict the responsible department
+- View the prediction confidence
+- Examine alternative department predictions
+- Generate an AI-powered ticket analysis using Gemini
+
+### Application Architecture
+
+```
+User Ticket
+      ↓
+TF-IDF Vectorizer
+      ↓
+Logistic Regression
+      ↓
+Department Prediction
+      ↓
+Confidence Score
+      ↓
+Gemini Analysis
+      ↓
+Summary + Priority + Actions
+```
+
+### User Interface Features
+
+#### Ticket Input
+
+Users provide a free-form support ticket description through a text area.
+
+```python
+ticket = st.text_area(
+    "Ticket Description"
+)
+```
+
+#### Department Prediction
+
+The trained classifier predicts the most likely department.
+
+```python
+prediction = model.predict(vector)[0]
+```
+
+#### Confidence Score
+
+Prediction confidence is calculated using class probabilities.
+
+```python
+probabilities = model.predict_proba(vector)[0]
+
+confidence = np.max(probabilities)
+```
+#### Top Predictions
+
+The application displays the top three most probable departments.
+
+```python
+top3_idx = np.argsort(probabilities)[::-1][:3]
+```
+This helps users understand model uncertainty rather than relying solely on a single prediction.
+
+#### Low Confidence Detection
+
+Predictions with confidence below 40% trigger a warning.
+
+```python
+if confidence < 0.40:
+    st.warning(
+        "Manual review recommended."
+    )
+```
+-Business Value
+
+This feature prevents highly uncertain predictions from being treated as fully automated decisions.
+
+---
+
+## Generative AI Enhancement
+
+### Objective
+
+Traditional ticket-routing systems only assign a department.
+
+To provide additional assistance, a Generative AI layer was integrated into the application.
+
+The AI component analyzes the ticket and provides actionable insights for support teams.
+
+### Gemini Integration
+
+Google Gemini was integrated using the official Python SDK.
+
+```python
+import google.generativeai as genai
+```
+A Gemini model is loaded during application startup and invoked after classification.
+
+### Prompt Engineering
+
+The ticket description, predicted department, and confidence score are passed to Gemini.
+
+Example prompt:
+```
+Ticket:
+<ticket>
+
+Predicted Department:
+<department>
+
+Confidence:
+<confidence>
+
+Provide:
+1. Issue Summary
+2. Estimated Priority
+3. Recommended Actions
+```
+- AI Output
+
+The AI generates:
+
+- Issue Summary
+
+A concise explanation of the reported issue.
+
+Example
+```
+The user reports that a completed payment is not reflected in the billing system.
+```
+
+---
+
+## Results Summary
+
+### Model Comparison
+
+        Configuration	                                 Accuracy
+TF-IDF (Unigrams) + Logistic Regression	                  48.6%
+TF-IDF (Unigrams) + Logistic Regression (Balanced)	      42.7%
+TF-IDF (Unigrams + Bigrams) + Logistic Regression	      60.3%
+
+### Key Findings
+
+- Class imbalance significantly affected minority departments.
+- Balanced class weights improved minority-class recall but reduced overall accuracy.
+- Bigram features produced the largest performance improvement.
+- Department-specific phrases improved classification quality.
+- Confidence scores provide useful information about model certainty.
+- AI-generated analysis enhances the usability of predictions.
+
+---
+
+## Future Improvements
+
+Potential future enhancements include:
+
+### Machine Learning
+- Hyperparameter tuning
+- Linear SVM comparison
+- Ensemble methods
+- Cross-validation
+
+### NLP
+- Lemmatization
+- Custom stopword engineering
+- Transformer embeddings
+- Sentence-BERT embeddings
+
+### GenAI
+- Retrieval-Augmented Generation (RAG)
+- Similar-ticket retrieval
+- Automatic response generation
+- Resolution recommendation system
+
+### MLOps
+- Model versioning
+- Experiment tracking
+- Docker deployment
+- Cloud deployment
+
+---
+
+## Tech Stack
+
+### Data Processing
+- Python
+- Pandas
+- NumPy
+
+### Visualization
+- Matplotlib
+- Seaborn
+
+### Machine Learning
+- Scikit-learn
+- TF-IDF Vectorization
+- Logistic Regression
+
+### Deployment
+- Streamlit
+
+### Generative AI
+- Google Gemini API
+
+### Model Serialization
+- Joblib
+
+---
+
+## Conclusion
+
+This project demonstrates the development of an intelligent ticket-routing solution capable of automatically classifying support tickets into the appropriate departments.
+
+Starting from data exploration and preprocessing, the project progressed through feature engineering, model experimentation, deployment, and Generative AI integration.
+
+The final solution combines traditional machine learning with modern Large Language Models to provide both departmental routing and AI-assisted ticket analysis, resulting in a practical support-operations tool that can reduce manual effort and improve ticket-handling efficiency.
